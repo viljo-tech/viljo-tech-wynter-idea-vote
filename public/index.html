@@ -62,20 +62,19 @@
   .chip{font-size:11px;font-weight:600;letter-spacing:.02em;padding:2px 9px;border-radius:20px;background:var(--surface-2);color:var(--ink-dim);border:1px solid var(--border)}
   .lead-tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
   .text{font-size:14px;line-height:1.45;color:var(--ink)}
-  .vote{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border-left:1px solid var(--border)}
-  .mycount{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--ink-dim);height:18px}
-  .mycount.active{color:var(--accent)}
-  .btns{display:flex;gap:6px}
-  .vbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--ink);font-size:18px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;line-height:1;font-family:inherit}
-  .vbtn:hover:not(:disabled){background:var(--accent);color:#04121b;border-color:var(--accent);transform:translateY(-1px)}
-  .vbtn:disabled{opacity:.28;cursor:not-allowed}
+  .vote{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border-left:1px solid var(--border)}
+  .votebtn{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.02em;padding:9px 15px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:.15s;white-space:nowrap}
+  .votebtn:hover:not(:disabled){background:var(--accent);color:#04121b;border-color:var(--accent);transform:translateY(-1px)}
+  .votebtn.on{background:var(--accent);color:#04121b;border-color:var(--accent)}
+  .votebtn.on:hover{filter:brightness(.94)}
+  .votebtn:disabled{opacity:.28;cursor:not-allowed}
   footer{margin-top:26px;text-align:center;color:var(--ink-faint);font-size:12px;line-height:1.6}
   footer .live{color:var(--accent);font-weight:600}
   footer a{color:var(--ink-faint)}
   .loading{text-align:center;color:var(--ink-dim);padding:40px;font-size:14px}
   @media (max-width:560px){
-    .tally{flex-basis:58px}.count{font-size:24px}.vote{flex-basis:78px}
-    .vbtn{width:30px;height:30px;font-size:16px}.bar{gap:8px}
+    .tally{flex-basis:58px}.count{font-size:24px}.vote{flex-basis:90px}
+    .votebtn{padding:8px 12px;font-size:12px}.bar{gap:8px}
   }
 </style>
 </head>
@@ -84,7 +83,7 @@
   <header>
     <div class="eyebrow">Wynter · Feature Ideas</div>
     <h1>One round of voting</h1>
-    <p class="sub">Spend your votes on the ideas you most want us to build. Current tallies include the votes cast before this meeting. Totals update live for everyone on the link.</p>
+    <p class="sub">Pick the ideas you most want us to build — one vote per idea, up to <span id="budgetInline">5</span> of them. Current tallies include the votes cast before this meeting, and update live for everyone on the link.</p>
   </header>
 
   <div class="bar">
@@ -93,7 +92,7 @@
         <div class="quota"><span id="used">0</span><small> / </small><span id="budget">5</span></div>
         <div class="dots" id="dots"></div>
       </div>
-      <div class="quota-label">your<br>votes left</div>
+      <div class="quota-label">picks<br>used</div>
     </div>
     <div class="spacer"></div>
     <button class="ghost" id="sortBtn">▾ Sort: by votes</button>
@@ -132,14 +131,16 @@ async function postVotes(){
     if(r.ok){ state = await r.json(); render(); }
   }catch(e){}
 }
-function cast(id, delta){
-  const u = used(); const cur = myVotes[id]||0;
-  if(delta>0 && u>=state.budget) return;
-  if(delta<0 && cur<=0) return;
-  myVotes[id] = cur + delta;
-  if(myVotes[id]<=0) delete myVotes[id];
+function toggle(id){
+  const cur = myVotes[id] || 0;
+  if(cur > 0){
+    delete myVotes[id];              // remove your vote
+  } else {
+    if(used() >= state.budget) return; // out of picks
+    myVotes[id] = 1;                 // one vote per idea
+  }
   localStorage.setItem('wv-my-votes', JSON.stringify(myVotes));
-  render();        // snappy local update of the "+N you" + dots
+  render();        // snappy local update
   postVotes();     // authoritative totals back from the server
 }
 async function resetRound(){
@@ -157,6 +158,7 @@ function render(){
 
   $('#used').textContent = u;
   $('#budget').textContent = budget;
+  const bi = document.getElementById('budgetInline'); if(bi) bi.textContent = budget;
   $('#voters').textContent = state.voterCount || 0;
   $('#updated').textContent = 'updated '+fmtTime();
 
@@ -172,7 +174,7 @@ function render(){
     const total = totals[idea.id]||0;
     const mine = myVotes[idea.id]||0;
     const isLead = max>0 && total===max && sortByVotes;
-    const plusDisabled = u>=budget;
+    const atLimit = u>=budget;
     const card = document.createElement('div');
     card.className = 'card'+(mine>0?' mine':'')+(isLead?' lead':'');
     card.innerHTML =
@@ -180,11 +182,9 @@ function render(){
       '<div class="body"><div class="who"><span class="chip">'+idea.author+'</span>'+
         (isLead?'<span class="lead-tag">leading</span>':'')+'</div>'+
         '<div class="text">'+idea.text+'</div></div>'+
-      '<div class="vote"><div class="mycount '+(mine>0?'active':'')+'">'+(mine>0?('+'+mine+' you'):'')+'</div>'+
-        '<div class="btns"><button class="vbtn minus"'+(mine<=0?' disabled':'')+'>–</button>'+
-        '<button class="vbtn plus"'+(plusDisabled?' disabled':'')+'>+</button></div></div>';
-    card.querySelector('.plus').addEventListener('click', ()=>cast(idea.id, 1));
-    card.querySelector('.minus').addEventListener('click', ()=>cast(idea.id, -1));
+      '<div class="vote"><button class="votebtn'+(mine>0?' on':'')+'"'+((mine<=0 && atLimit)?' disabled':'')+'>'+
+        (mine>0?'Voted \u2713':'Vote')+'</button></div>';
+    card.querySelector('.votebtn').addEventListener('click', ()=>toggle(idea.id));
     list.appendChild(card);
   });
 }
