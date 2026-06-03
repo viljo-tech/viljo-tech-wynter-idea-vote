@@ -33,10 +33,11 @@ function applyVote(store, voterId, votes, budget) {
   for (const i of IDEAS) {
     let n = parseInt(votes[i.id], 10);
     if (!Number.isFinite(n) || n < 0) n = 0;
+    if (n > 1) n = 1; // one vote per idea per person — no stacking
     clean[i.id] = n;
     used += n;
   }
-  if (used > budget) return { ok: false, error: 'over budget' };
+  if (used > budget) return { ok: false, error: 'over budget' }; // budget = max number of ideas one person can back
   store[voterId] = clean;
   return { ok: true };
 }
