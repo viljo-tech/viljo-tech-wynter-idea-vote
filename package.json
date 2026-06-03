@@ -1,0 +1,15 @@
+{
+  "name": "wynter-idea-vote",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live, link-shareable voting for Wynter feature ideas.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

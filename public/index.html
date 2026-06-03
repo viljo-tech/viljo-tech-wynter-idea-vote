@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wynter · Idea Vote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a141d; --bg2:#0e1c28;
+    --surface:rgba(255,255,255,0.035); --surface-2:rgba(255,255,255,0.06);
+    --border:rgba(146,196,228,0.14); --border-strong:rgba(146,196,228,0.30);
+    --ink:#eaf4fb; --ink-dim:#9fb6c6; --ink-faint:#6e8597;
+    --accent:#56c2f0; --accent-soft:rgba(86,194,240,0.14); --gold:#f0c987;
+    --shadow:0 18px 50px -22px rgba(0,0,0,0.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Hanken Grotesk',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(86,194,240,0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(140,110,200,0.08), transparent 55%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased;
+    padding:32px 18px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{margin-bottom:26px}
+  .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .eyebrow::before{content:"\2744";font-size:13px}
+  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(30px,6vw,46px);line-height:1.02;letter-spacing:-.01em}
+  .sub{color:var(--ink-dim);margin-top:10px;font-size:15px;max-width:54ch;line-height:1.5}
+
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 18px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+  .budgetbox{display:flex;align-items:center;gap:10px}
+  .quota{font-family:'Fraunces',serif;font-size:22px;font-weight:600;line-height:1;color:var(--ink)}
+  .quota small{font-family:'Hanken Grotesk';font-size:12px;color:var(--ink-faint);font-weight:500}
+  .quota-label{font-size:12px;color:var(--ink-dim);letter-spacing:.04em}
+  .dots{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;max-width:140px}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.10);transition:.25s}
+  .dot.full{background:var(--accent);box-shadow:0 0 10px rgba(86,194,240,0.55)}
+  .spacer{flex:1}
+  button.ghost{font-family:inherit;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-dim);background:transparent;border:1px solid var(--border);padding:8px 13px;border-radius:9px;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:6px}
+  button.ghost:hover{color:var(--ink);border-color:var(--border-strong);background:var(--surface-2)}
+  .stat{font-size:12px;color:var(--ink-faint);text-align:right;line-height:1.4}
+  .stat b{color:var(--ink-dim);font-weight:600}
+
+  .list{display:flex;flex-direction:column;gap:11px}
+  .card{display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:15px;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s;box-shadow:var(--shadow)}
+  .card:hover{border-color:var(--border-strong)}
+  .card.mine{background:linear-gradient(90deg,var(--accent-soft),var(--surface) 42%)}
+  .card.lead{border-color:rgba(240,201,135,0.35)}
+  .tally{flex:0 0 76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 8px;border-right:1px solid var(--border);background:rgba(0,0,0,0.14)}
+  .count{font-family:'Fraunces',serif;font-size:30px;font-weight:600;line-height:1;color:var(--ink)}
+  .card.lead .count{color:var(--gold)}
+  .count-label{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
+  .body{flex:1;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .who{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .chip{font-size:11px;font-weight:600;letter-spacing:.02em;padding:2px 9px;border-radius:20px;background:var(--surface-2);color:var(--ink-dim);border:1px solid var(--border)}
+  .lead-tag{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .text{font-size:14px;line-height:1.45;color:var(--ink)}
+  .vote{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border-left:1px solid var(--border)}
+  .mycount{font-family:'Fraunces',serif;font-size:15px;font-weight:600;color:var(--ink-dim);height:18px}
+  .mycount.active{color:var(--accent)}
+  .btns{display:flex;gap:6px}
+  .vbtn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--ink);font-size:18px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;line-height:1;font-family:inherit}
+  .vbtn:hover:not(:disabled){background:var(--accent);color:#04121b;border-color:var(--accent);transform:translateY(-1px)}
+  .vbtn:disabled{opacity:.28;cursor:not-allowed}
+  footer{margin-top:26px;text-align:center;color:var(--ink-faint);font-size:12px;line-height:1.6}
+  footer .live{color:var(--accent);font-weight:600}
+  footer a{color:var(--ink-faint)}
+  .loading{text-align:center;color:var(--ink-dim);padding:40px;font-size:14px}
+  @media (max-width:560px){
+    .tally{flex-basis:58px}.count{font-size:24px}.vote{flex-basis:78px}
+    .vbtn{width:30px;height:30px;font-size:16px}.bar{gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Wynter · Feature Ideas</div>
+    <h1>One round of voting</h1>
+    <p class="sub">Spend your votes on the ideas you most want us to build. Current tallies include the votes cast before this meeting. Totals update live for everyone on the link.</p>
+  </header>
+
+  <div class="bar">
+    <div class="budgetbox">
+      <div>
+        <div class="quota"><span id="used">0</span><small> / </small><span id="budget">5</span></div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="quota-label">your<br>votes left</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="ghost" id="sortBtn">▾ Sort: by votes</button>
+    <button class="ghost" id="refreshBtn">↻ Refresh</button>
+    <div class="stat"><b id="voters">0</b> voters<br><span id="updated">—</span></div>
+  </div>
+
+  <div class="list" id="list"><div class="loading">Loading the ideas…</div></div>
+
+  <footer>
+    <span class="live">● live</span> &nbsp;·&nbsp; no login needed &nbsp;·&nbsp; <a href="#" id="resetBtn">reset round</a>
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+// Per-browser voter identity + this browser's own votes.
+let voterId = localStorage.getItem('wv-voter-id');
+if(!voterId){ voterId = 'v-'+Math.random().toString(36).slice(2,11)+Date.now().toString(36); localStorage.setItem('wv-voter-id', voterId); }
+let myVotes = {};
+try{ myVotes = JSON.parse(localStorage.getItem('wv-my-votes')||'{}'); }catch(e){ myVotes = {}; }
+
+let state = { ideas:[], totals:{}, voterCount:0, budget:5 };
+let sortByVotes = true;
+
+function used(){ return Object.values(myVotes).reduce((a,b)=>a+(b||0),0); }
+function fmtTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+
+async function fetchState(){
+  try{ const r = await fetch('/api/state'); if(r.ok){ state = await r.json(); render(); } }catch(e){}
+}
+async function postVotes(){
+  try{
+    const r = await fetch('/api/vote', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ voterId, votes: myVotes })});
+    if(r.ok){ state = await r.json(); render(); }
+  }catch(e){}
+}
+function cast(id, delta){
+  const u = used(); const cur = myVotes[id]||0;
+  if(delta>0 && u>=state.budget) return;
+  if(delta<0 && cur<=0) return;
+  myVotes[id] = cur + delta;
+  if(myVotes[id]<=0) delete myVotes[id];
+  localStorage.setItem('wv-my-votes', JSON.stringify(myVotes));
+  render();        // snappy local update of the "+N you" + dots
+  postVotes();     // authoritative totals back from the server
+}
+async function resetRound(){
+  if(!confirm('Reset the round? This clears everyone\u2019s votes and restores the original counts. Best done before sharing the link.')) return;
+  try{ await fetch('/api/reset', {method:'POST'}); }catch(e){}
+  myVotes = {}; localStorage.setItem('wv-my-votes','{}');
+  fetchState();
+}
+
+function render(){
+  const ideas = state.ideas || [];
+  const totals = state.totals || {};
+  const budget = state.budget || 5;
+  const u = used();
+
+  $('#used').textContent = u;
+  $('#budget').textContent = budget;
+  $('#voters').textContent = state.voterCount || 0;
+  $('#updated').textContent = 'updated '+fmtTime();
+
+  const dots = $('#dots'); dots.innerHTML='';
+  for(let i=0;i<budget;i++){ const d=document.createElement('div'); d.className='dot'+(i<u?' full':''); dots.appendChild(d); }
+
+  const max = Math.max(0, ...ideas.map(i => totals[i.id]||0));
+  let arr = [...ideas];
+  if(sortByVotes) arr.sort((a,b) => (totals[b.id]||0)-(totals[a.id]||0) || (parseInt(a.id)-parseInt(b.id)));
+
+  const list = $('#list'); list.innerHTML='';
+  arr.forEach(idea => {
+    const total = totals[idea.id]||0;
+    const mine = myVotes[idea.id]||0;
+    const isLead = max>0 && total===max && sortByVotes;
+    const plusDisabled = u>=budget;
+    const card = document.createElement('div');
+    card.className = 'card'+(mine>0?' mine':'')+(isLead?' lead':'');
+    card.innerHTML =
+      '<div class="tally"><div class="count">'+total+'</div><div class="count-label">votes</div></div>'+
+      '<div class="body"><div class="who"><span class="chip">'+idea.author+'</span>'+
+        (isLead?'<span class="lead-tag">leading</span>':'')+'</div>'+
+        '<div class="text">'+idea.text+'</div></div>'+
+      '<div class="vote"><div class="mycount '+(mine>0?'active':'')+'">'+(mine>0?('+'+mine+' you'):'')+'</div>'+
+        '<div class="btns"><button class="vbtn minus"'+(mine<=0?' disabled':'')+'>–</button>'+
+        '<button class="vbtn plus"'+(plusDisabled?' disabled':'')+'>+</button></div></div>';
+    card.querySelector('.plus').addEventListener('click', ()=>cast(idea.id, 1));
+    card.querySelector('.minus').addEventListener('click', ()=>cast(idea.id, -1));
+    list.appendChild(card);
+  });
+}
+
+$('#refreshBtn').addEventListener('click', fetchState);
+$('#sortBtn').addEventListener('click', ()=>{
+  sortByVotes = !sortByVotes;
+  $('#sortBtn').textContent = sortByVotes ? '▾ Sort: by votes' : '▾ Sort: original';
+  render();
+});
+$('#resetBtn').addEventListener('click', (e)=>{ e.preventDefault(); resetRound(); });
+
+fetchState();
+setInterval(()=>{ if(document.visibilityState==='visible') fetchState(); }, 3000);
+</script>
+</body>
+</html>
